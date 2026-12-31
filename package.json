@@ -22,7 +22,7 @@
   },
   "homepage": "https://github.com/oradke/MMM-BirdNET-Go#readme",
   "devDependencies": {
-    "@eslint/css": "^0.9.0",
+    "@eslint/css": "^2.0.1",
     "@eslint/js": "^9.30.1",
     "@eslint/markdown": "^6.6.0",
     "@stylistic/eslint-plugin": "^5.1.0",
