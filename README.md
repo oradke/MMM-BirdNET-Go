@@ -1,5 +1,5 @@
 # MMM-BirdNET-Go
-*MMM-BirdNET-Go* is a module for [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) that displays detections from [BirdNET-Go] (https://github.com/tphakala/birdnet-go). The module uses the BirdNET-Go API v2 Server-Sent Events (SSE) interface to receive bird detections in real time.
+*MMM-BirdNET-Go* is a module for [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) that displays detections from [BirdNET-Go](https://github.com/tphakala/birdnet-go). The module uses the BirdNET-Go API v2 Server-Sent Events (SSE) interface to receive bird detections in real time.
 
 ## Screenshot
 
