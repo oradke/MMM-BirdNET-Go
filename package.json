@@ -1,6 +1,7 @@
 {
-  "name": "MMM-BirdNET",
+  "name": "mmm-birdnet-go",
   "version": "0.1.0",
+  "type": "commonjs",
   "author": "Oliver C. Radke",
   "description": "Live BirdNET-Go detections for MagicMirror",
   "license": "MIT",
