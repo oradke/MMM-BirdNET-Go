@@ -1,0 +1,15 @@
+.MMM-BirdNET-Go div {
+  color: white;
+}
+
+.MMM-BirdNET-Go .connection-error {
+  color: #f00;
+}
+
+.MMM-BirdNET-Go .detection-content {
+  white-space: pre-line;
+}
+
+.MMM-BirdNET-Go .detection-details {
+  font-size: 0.75em;
+}

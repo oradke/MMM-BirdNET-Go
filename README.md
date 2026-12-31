@@ -1,15 +1,9 @@
-# MMM-Template
-Use this template for creating new MagicMirror² modules.
-
-See the [wiki page](https://github.com/Dennis-Rosenbaum/MMM-Template/wiki) for an in depth overview of how to get started.
-
-# MMM-Template
-
-*MMM-Template* is a module for [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) that displays ... [Module description]
+# MMM-BirdNET-Go
+*MMM-BirdNET-Go* is a module for [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) that displays detections from BirdNET-Go.
 
 ## Screenshot
 
-![Example of MMM-Template](./example_1.png)
+![Example of MMM-BirdNET-Go](./example_1.png)
 
 ## Installation
 
@@ -19,7 +13,7 @@ In your terminal, go to the modules directory and clone the repository:
 
 ```bash
 cd ~/MagicMirror/modules
-git clone [GitHub url]
+git clone https://github.com/oradke/MMM-BirdNET-Go.git
 ```
 
 ### Update
@@ -27,7 +21,7 @@ git clone [GitHub url]
 Go to the module directory and pull the latest changes:
 
 ```bash
-cd ~/MagicMirror/modules/MMM-Template
+cd ~/MagicMirror/modules/MMM-BirdNET-Go
 git pull
 ```
 
@@ -41,7 +35,7 @@ Minimal configuration to use the module:
 
 ```js
     {
-        module: 'MMM-Template',
+        module: 'MMM-BirdNET-Go',
         position: 'lower_third'
     },
 ```
@@ -50,10 +44,16 @@ Configuration with all options:
 
 ```js
     {
-        module: 'MMM-Template',
+        module: 'MMM-BirdNET-Go',
         position: 'lower_third',
         config: {
-            exampleContent: 'Welcome world'
+            host: 'localhost',
+            logRaw: false,
+            locale: '',
+            displayScientificname: true,
+            displayDate: true,
+            displayTime: true,
+            displayConfidence: true
         }
     },
 ```
@@ -62,13 +62,18 @@ Configuration with all options:
 
 Option|Possible values|Default|Description
 ------|------|------|-----------
-`exampleContent`|`string`|not available|The content to show on the page
+`host`|`string`|`localhost`|IP address or hostname of the BirdNET-Go server
+`logRaw`|`boolean`|`false`|Log raw detection JSON in the server log and browser console
+`locale`|`string`|`""`|Date and time locale, e.g. `de-DE`; empty uses the browser default
+`displayScientificname`|`boolean`|`true`|Show the scientific name alongside the common name
+`displayDate`|`boolean`|`true`|Show the detection date
+`displayTime`|`boolean`|`true`|Show the detection time
+`displayConfidence`|`boolean`|`true`|Show the confidence percentage
 
-## Sending notifications to the module
-
-Notification|Description
-------|-----------
-`TEMPLATE_RANDOM_TEXT`|Payload must contain the text that needs to be shown on this module
+Connection errors are displayed in red until the stream reconnects.
+The latest detection shows the common name, optional scientific name, localized date and time, and a rounded confidence percentage.
+An invalid `locale` is displayed as an error and prevents the module from connecting until corrected.
+Connection and error logs are available in both the MagicMirror server log and the browser console.
 
 ## Developer commands
 
