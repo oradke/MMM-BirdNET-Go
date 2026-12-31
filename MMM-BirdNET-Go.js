@@ -2,8 +2,14 @@ Module.register("MMM-BirdNET-Go", {
 
   defaults: {
     host: "localhost",
+    port: 8080,
     logRaw: false,
+    displayTitle: true,
+    overrideTitle: "",
     locale: "",
+    maxImageHeight: null,
+    maxImageWidth: null,
+    displayImage: true,
     displayScientificname: true,
     displayDate: true,
     displayTime: true,
@@ -26,6 +32,9 @@ Module.register("MMM-BirdNET-Go", {
     this.hasDetection = false
     this.connectionError = false
     this.connectionStatus = ""
+    this.birdnetBaseUrl = undefined
+    this.imageUrl = ""
+    this.imageAlt = ""
     const locale = this.config.locale === undefined ? "" : this.config.locale
     try {
       if (typeof locale !== "string") {
@@ -44,7 +53,23 @@ Module.register("MMM-BirdNET-Go", {
       return
     }
     this.locale = locale || undefined
-    this.sendSocketNotification("CONFIG", { host: this.config.host, logRaw: this.config.logRaw })
+    for (const option of ["maxImageHeight", "maxImageWidth"]) {
+      const value = this.config[option]
+      if (value !== null && value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0)) {
+        this.templateContent = `Invalid ${option}: expected a non-negative number of pixels or null`
+        this.connectionError = true
+        Log.error(`MMM-BirdNET-Go: ${this.templateContent}`)
+        return
+      }
+    }
+    const port = this.config.port ?? this.defaults.port
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      this.templateContent = "Invalid port: expected a whole number from 1 to 65535"
+      this.connectionError = true
+      Log.error(`MMM-BirdNET-Go: ${this.templateContent}`)
+      return
+    }
+    this.sendSocketNotification("CONFIG", { host: this.config.host, port, logRaw: this.config.logRaw })
   },
 
   /**
@@ -73,6 +98,8 @@ Module.register("MMM-BirdNET-Go", {
       }
       this.templateContent = content
       this.lastContent = this.templateContent
+      this.imageUrl = this.getImageUrl(payload)
+      this.imageAlt = payload.commonName
       this.hasDetection = true
       this.connectionError = false
       this.updateDom()
@@ -82,12 +109,40 @@ Module.register("MMM-BirdNET-Go", {
         this.templateContent = payload.message
         this.connectionError = true
       } else if (payload.status === "connected") {
-        this.templateContent = this.lastContent
+        this.birdnetBaseUrl = payload.baseUrl
+        this.templateContent = this.hasDetection ? this.lastContent : payload.message
         this.connectionError = false
       } else if (payload.status === "connecting" && !this.connectionError) {
         this.templateContent = payload.message
       }
       this.updateDom()
+    }
+  },
+
+  getImageUrl(detection) {
+    const url = (detection.birdImage ?? detection.birdimage)?.url
+    if (url === undefined || url === null || url === "") {
+      return ""
+    }
+    if (typeof url !== "string") {
+      Log.error("MMM-BirdNET-Go: Invalid bird image URL")
+      return ""
+    }
+    if (!url.trim()) {
+      return ""
+    }
+    try {
+      const imageUrl = new URL(url, this.birdnetBaseUrl)
+      if (imageUrl.protocol !== "http:" && imageUrl.protocol !== "https:") {
+        throw new TypeError("Image URL must use HTTP or HTTPS")
+      }
+      return imageUrl.href
+    } catch (error) {
+      if (!(error instanceof TypeError)) {
+        throw error
+      }
+      Log.error(`MMM-BirdNET-Go: Invalid bird image URL: ${error.message}`)
+      return ""
     }
   },
 
@@ -130,7 +185,27 @@ Module.register("MMM-BirdNET-Go", {
    */
   getDom() {
     const wrapper = document.createElement("div")
-    wrapper.innerHTML = "<b>BirdNET-Go Detections</b><br />"
+    if (this.config.displayTitle !== false) {
+      const title = document.createElement("b")
+      title.className = "birdnet-title"
+      title.textContent = this.config.overrideTitle || "BirdNET-Go Detections"
+      wrapper.appendChild(title)
+      wrapper.appendChild(document.createElement("br"))
+    }
+    if (this.config.displayImage !== false && this.hasDetection && !this.connectionError && this.connectionStatus !== "connecting" && this.imageUrl) {
+      const image = document.createElement("img")
+      image.className = "bird-image"
+      image.src = this.imageUrl
+      image.alt = this.imageAlt
+      if (typeof this.config.maxImageHeight === "number") {
+        image.style.maxHeight = `${this.config.maxImageHeight}px`
+      }
+      if (typeof this.config.maxImageWidth === "number") {
+        image.style.maxWidth = `${this.config.maxImageWidth}px`
+      }
+      image.onerror = () => Log.error(`MMM-BirdNET-Go: Failed to load bird image: ${image.src}`)
+      wrapper.appendChild(image)
+    }
     const content = document.createElement("span")
     content.className = "detection-content"
     if (this.connectionError) {
@@ -147,10 +222,8 @@ Module.register("MMM-BirdNET-Go", {
       } else {
         content.textContent = this.templateContent
       }
-    } else if (this.connectionError || this.hasDetection || this.connectionStatus === "connecting") {
-      content.textContent = this.templateContent
     } else {
-      content.innerHTML = this.templateContent
+      content.textContent = this.templateContent
     }
     wrapper.appendChild(content)
 

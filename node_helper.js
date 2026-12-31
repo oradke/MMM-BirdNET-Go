@@ -13,6 +13,7 @@ module.exports = NodeHelper.create({
     if (notification === "CONFIG") {
       this.stopStream()
       this.logRaw = payload.logRaw === true
+      this.port = payload.port
       this.startStream(payload.host || "localhost")
     }
   },
@@ -24,7 +25,8 @@ module.exports = NodeHelper.create({
       .replace(/^https?:\/\//, "")
       .replace(/\/.*$/, "")
       .replace(/:\d+$/, "")
-    const url = `http://${normalizedHost}:8127/api/v2/detections/stream`
+    const baseUrl = `http://${normalizedHost}:${this.port ?? 8080}/`
+    const url = `${baseUrl}api/v2/detections/stream`
 
     this.sseBuffer = ""
     this.logToConsoles("info", `MMM-BirdNET-Go: Connecting to ${url}`)
@@ -46,7 +48,7 @@ module.exports = NodeHelper.create({
         }
 
         this.logToConsoles("info", `MMM-BirdNET-Go: Connected to ${url}`)
-        this.sendSocketNotification("CONNECTION", { status: "connected" })
+        this.sendSocketNotification("CONNECTION", { status: "connected", message: `Connected to ${url}, waiting for detections...`, baseUrl })
         response.setEncoding("utf8")
         response.on("data", chunk => this.processSseChunk(chunk))
         response.on("end", () => {

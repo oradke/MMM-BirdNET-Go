@@ -1,11 +1,16 @@
 # MMM-BirdNET-Go
-*MMM-BirdNET-Go* is a module for [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) that displays detections from BirdNET-Go.
+*MMM-BirdNET-Go* is a module for [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) that displays detections from BirdNET-Go. The module uses the BirdNET-Go API v2 Server-Sent Events (SSE) interface to receive bird detections in real time.
 
 ## Screenshot
 
-![Example of MMM-BirdNET-Go](./example_1.png)
+![Example of MMM-BirdNET-Go](./screenshot.png)
 
 ## Installation
+
+### Prerequisites
+MMM-BirdNET requires a BirdNET-Go installation with API v2 SSE support.
+
+API availability and event payloads may vary between BirdNET-Go releases. Future API changes may require corresponding updates to MMM-BirdNET.
 
 ### Install
 
@@ -48,8 +53,14 @@ Configuration with all options:
         position: 'lower_third',
         config: {
             host: 'localhost',
+            port: 8080,
             logRaw: false,
+            displayTitle: true,
+            overrideTitle: '',
             locale: '',
+            maxImageHeight: null,
+            maxImageWidth: null,
+            displayImage: true,
             displayScientificname: true,
             displayDate: true,
             displayTime: true,
@@ -63,16 +74,25 @@ Configuration with all options:
 Option|Possible values|Default|Description
 ------|------|------|-----------
 `host`|`string`|`localhost`|IP address or hostname of the BirdNET-Go server
+`port`|whole `number` from 1 to 65535|`8080`|Port of the BirdNET-Go server
 `logRaw`|`boolean`|`false`|Log raw detection JSON in the server log and browser console
+`displayTitle`|`boolean`|`true`|Show the module title
+`overrideTitle`|`string`|`""`|Replaces the title text; empty uses `BirdNET-Go Detections`
 `locale`|`string`|`""`|Date and time locale, e.g. `de-DE`; empty uses the browser default
+`maxImageHeight`|non-negative `number` or `null`|`null`|Maximum image height in pixels; `null` leaves it unlimited
+`maxImageWidth`|non-negative `number` or `null`|`null`|Maximum image width in pixels; `null` leaves it unlimited
+`displayImage`|`boolean`|`true`|Show the bird image when available
 `displayScientificname`|`boolean`|`true`|Show the scientific name alongside the common name
 `displayDate`|`boolean`|`true`|Show the detection date
 `displayTime`|`boolean`|`true`|Show the detection time
 `displayConfidence`|`boolean`|`true`|Show the confidence percentage
 
+The connection status is displayed until the first detection arrives.
 Connection errors are displayed in red until the stream reconnects.
 The latest detection shows the common name, optional scientific name, localized date and time, and a rounded confidence percentage.
-An invalid `locale` is displayed as an error and prevents the module from connecting until corrected.
+When enabled and available, the bird image is shown above the detection text. The browser must be able to reach the image URL, including the configured BirdNET-Go host for relative URLs.
+Images retain their aspect ratio and use their natural size unless limited by the image size options.
+An invalid `port`, `locale` or image size limit is displayed as an error and prevents the module from connecting until corrected.
 Connection and error logs are available in both the MagicMirror server log and the browser console.
 
 ## Developer commands

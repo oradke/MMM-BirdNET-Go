@@ -10,6 +10,14 @@
   white-space: pre-line;
 }
 
+.MMM-BirdNET-Go .bird-image {
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0 0 12px; /* room for the shadow */
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);
+}
+
 .MMM-BirdNET-Go .detection-details {
   font-size: 0.75em;
 }

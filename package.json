@@ -1,22 +1,21 @@
 {
-  "name": "mmm-birdnet-go",
+  "name": "MMM-BirdNET",
   "version": "0.1.0",
-  "description": "[Module description]",
-  "main": "MMM-BirdNET-Go.js",
-  "scripts": {
-    "lint": "eslint",
-    "lint:fix": "eslint --fix",
-    "test": "node --run lint"
-  },
+  "author": "Oliver C. Radke",
+  "description": "Live BirdNET-Go detections for MagicMirror",
+  "license": "MIT",
+  "keywords": [
+    "magicmirror",
+    "magicmirror-module",
+    "birdnet",
+    "birdwatching",
+    "birds",
+    "sse"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/oradke/MMM-BirdNET-Go.git"
   },
-  "keywords": [
-    "template"
-  ],
-  "author": "Oliver C. Radke",
-  "license": "MIT",
   "bugs": {
     "url": "https://github.com/oradke/MMM-BirdNET-Go/issues"
   },
