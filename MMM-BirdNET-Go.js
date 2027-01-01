@@ -35,24 +35,25 @@ Module.register("MMM-BirdNET-Go", {
     this.birdnetBaseUrl = undefined
     this.imageUrl = ""
     this.imageAlt = ""
-    const locale = this.config.locale === undefined ? "" : this.config.locale
-    try {
-      if (typeof locale !== "string") {
-        throw new TypeError("Locale must be a string")
+    this.locale = undefined
+    for (const [source, locale] of [["module", this.config.locale], ["global", globalThis.config?.locale]]) {
+      if (locale === undefined || locale === "") {
+        continue
       }
-      if (locale) {
+      try {
+        if (typeof locale !== "string") {
+          throw new TypeError("Locale must be a string")
+        }
         Intl.getCanonicalLocales(locale)
+        this.locale = locale
+        break
+      } catch (error) {
+        if (!(error instanceof TypeError) && !(error instanceof RangeError)) {
+          throw error
+        }
+        Log.warn(`MMM-BirdNET-Go: Invalid ${source} locale configuration: ${error.message}`)
       }
-    } catch (error) {
-      if (!(error instanceof TypeError) && !(error instanceof RangeError)) {
-        throw error
-      }
-      this.templateContent = `Invalid locale configuration: ${error.message}`
-      this.connectionError = true
-      Log.error(`MMM-BirdNET-Go: ${this.templateContent}`)
-      return
     }
-    this.locale = locale || undefined
     for (const option of ["maxImageHeight", "maxImageWidth"]) {
       const value = this.config[option]
       if (value !== null && value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0)) {

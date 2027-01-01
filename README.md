@@ -78,7 +78,7 @@ Option|Possible values|Default|Description
 `logRaw`|`boolean`|`false`|Log raw detection JSON in the server log and browser console
 `displayTitle`|`boolean`|`true`|Show the module title
 `overrideTitle`|`string`|`""`|Replaces the title text; empty uses `BirdNET-Go Detections`
-`locale`|`string`|`""`|Date and time locale, e.g. `de-DE`; empty uses the browser default
+`locale`|`string`|`""`|Date and time locale, e.g. `de-DE`; if unset or invalid, uses the MagicMirror global `locale`, or the browser default if no valid global locale is set
 `maxImageHeight`|non-negative `number` or `null`|`null`|Maximum image height in pixels; `null` leaves it unlimited
 `maxImageWidth`|non-negative `number` or `null`|`null`|Maximum image width in pixels; `null` leaves it unlimited
 `displayImage`|`boolean`|`true`|Show the bird image when available
@@ -92,7 +92,8 @@ Connection errors are displayed in red until the stream reconnects.
 The latest detection shows the common name, optional scientific name, localized date and time, and a rounded confidence percentage.
 When enabled and available, the bird image is shown above the detection text. The browser must be able to reach the image URL, including the configured BirdNET-Go host for relative URLs.
 Images retain their aspect ratio and use their natural size unless limited by the image size options.
-An invalid `port`, `locale` or image size limit is displayed as an error and prevents the module from connecting until corrected.
+Invalid locale settings are logged as warnings; the module falls back to the next available locale.
+An invalid `port` or image size limit is displayed as an error and prevents the module from connecting until corrected.
 Connection and error logs are available in both the MagicMirror server log and the browser console.
 
 ## Developer commands
